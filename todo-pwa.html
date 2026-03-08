@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0f13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tasks" />
+  <title>Tasks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a23;
+      --border: #2a2a35;
+      --text: #f5f0e8;
+      --muted: #6b6b7a;
+      --accent: #c084fc;
+      --low: #4ade80;
+      --med: #facc15;
+      --high: #f87171;
+    }
+
+    html { height: 100%; }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Playfair Display', Georgia, serif;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; }
+
+    header { margin-bottom: 2rem; }
+    h1 {
+      font-size: clamp(2.2rem, 8vw, 3rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    h1 em { color: var(--accent); font-style: italic; }
+    .subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .task-input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: 'Playfair Display', serif;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+    .task-input::placeholder { color: var(--muted); }
+
+    .input-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .prio-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .prio-btn {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .prio-btn.active-low  { border-color: var(--low);  background: #4ade8022; color: var(--low); }
+    .prio-btn.active-med  { border-color: var(--med);  background: #facc1522; color: var(--med); }
+    .prio-btn.active-high { border-color: var(--high); background: #f8717122; color: var(--high); }
+
+    .add-btn {
+      margin-left: auto;
+      background: var(--accent);
+      border: none;
+      color: #0f0f13;
+      border-radius: 10px;
+      padding: 0.45rem 1.2rem;
+      cursor: pointer;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .add-btn:active { opacity: 0.8; }
+
+    .filters {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-btn {
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .filter-btn.active {
+      border-color: var(--accent);
+      background: #c084fc18;
+      color: var(--accent);
+    }
+
+    .todo-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .todo-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .todo-item.done { opacity: 0.45; }
+    .todo-item.prio-low  { border-left: 3px solid var(--low); }
+    .todo-item.prio-med  { border-left: 3px solid var(--med); }
+    .todo-item.prio-high { border-left: 3px solid var(--high); }
+
+    .check-btn {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #0f0f13;
+      font-size: 0.7rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .check-btn.checked { border-color: var(--accent); background: var(--accent); }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .todo-item.done .todo-text { text-decoration: line-through; }
+
+    .del-btn {
+      background: none; border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 0.15rem 0.35rem;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 2.5rem 1rem;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Today's<br><em>Tasks</em></h1>
+    <p class="subtitle" id="subtitle">0 remaining · 0 total</p>
+  </header>
+
+  <div class="input-card">
+    <input class="task-input" id="taskInput" placeholder="Add a new task…" autocomplete="off" />
+    <div class="input-controls">
+      <span class="prio-label">priority:</span>
+      <button class="prio-btn" data-p="low"    onclick="setPrio('low')">low</button>
+      <button class="prio-btn active-med" data-p="medium" onclick="setPrio('medium')">medium</button>
+      <button class="prio-btn" data-p="high"   onclick="setPrio('high')">high</button>
+      <button class="add-btn" onclick="addTodo()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-f="all"    onclick="setFilter('all')">all</button>
+    <button class="filter-btn"        data-f="active" onclick="setFilter('active')">active</button>
+    <button class="filter-btn"        data-f="done"   onclick="setFilter('done')">done</button>
+  </div>
+
+  <div class="todo-list" id="todoList"></div>
+</div>
+
+<script>
+  // Safe localStorage wrapper
+  function lsGet(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+
+  // State
+  let todos = [];
+  try { todos = JSON.parse(lsGet('todos') || '[]'); } catch(e) {}
+  if (!todos.length) {
+    todos = [
+      { id: 1, text: 'Try out Claude', done: true, priority: 'high' },
+      { id: 2, text: 'Build something cool', done: false, priority: 'medium' },
+    ];
+  }
+
+  let currentPrio = 'medium';
+  let currentFilter = 'all';
+
+  function save() { lsSet('todos', JSON.stringify(todos)); }
+
+  function setPrio(p) {
+    currentPrio = p;
+    document.querySelectorAll('.prio-btn').forEach(b => {
+      const key = b.dataset.p === 'medium' ? 'med' : b.dataset.p;
+      b.className = 'prio-btn' + (b.dataset.p === p ? ' active-' + key : '');
+    });
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.f === f);
+    });
+    render();
+  }
+
+  function addTodo() {
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if (!text) return;
+    todos.unshift({ id: Date.now(), text: text, done: false, priority: currentPrio });
+    input.value = '';
+    save();
+    render();
+  }
+
+  document.getElementById('taskInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addTodo();
+  });
+
+  function toggle(id) {
+    todos = todos.map(function(t) { return t.id === id ? Object.assign({}, t, { done: !t.done }) : t; });
+    save(); render();
+  }
+
+  function remove(id) {
+    todos = todos.filter(function(t) { return t.id !== id; });
+    save(); render();
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function render() {
+    var filtered = todos.filter(function(t) {
+      if (currentFilter === 'all') return true;
+      if (currentFilter === 'active') return !t.done;
+      return t.done;
+    });
+
+    var remaining = todos.filter(function(t) { return !t.done; }).length;
+    document.getElementById('subtitle').textContent = remaining + ' remaining · ' + todos.length + ' total';
+
+    var list = document.getElementById('todoList');
+    if (!filtered.length) {
+      list.innerHTML = '<p class="empty">Nothing here yet.</p>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(function(t) {
+      var prioClass = t.priority === 'medium' ? 'prio-med' : t.priority === 'high' ? 'prio-high' : 'prio-low';
+      return '<div class="todo-item ' + prioClass + (t.done ? ' done' : '') + '">' +
+        '<button class="check-btn' + (t.done ? ' checked' : '') + '" onclick="toggle(' + t.id + ')">' + (t.done ? '✓' : '') + '</button>' +
+        '<span class="todo-text">' + escHtml(t.text) + '</span>' +
+        '<button class="del-btn" onclick="remove(' + t.id + ')">×</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
